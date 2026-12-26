@@ -23,11 +23,11 @@ const person=(x,c,label)=>`<circle cx="${x}" cy="52" r="17" fill="${c}"/><rect x
 const table=`<rect x="35" y="112" width="230" height="12" rx="5" fill="#8a6a45"/>`;
 const cup=(x,y,c="#e8b64c")=>`<rect x="${x}" y="${y}" width="20" height="16" rx="3" fill="${c}"/><path d="M${x+20} ${y+3} q12 5 0 11" stroke="${c}" fill="none" stroke-width="3"/>`;
 const S=[
-[person(85,"#4a7cdb","甲")+person(215,"#d95f4b","乙")+table+cup(120,94),
- person(85,"#d95f4b","乙")+person(215,"#4a7cdb","甲")+table+cup(160,94),
+[person(85,"#4a7cdb","甲")+person(215,"#d95f4b","乙")+table+cup(140,94),
+ person(85,"#d95f4b","乙")+person(215,"#4a7cdb","甲")+table+cup(140,94),
  ["杯子挪了位置","两个人换了座位","桌子变长了"],["The cup moved","The two people swapped seats","The table got longer"],1,
- "杯子在两人之间挪动很自然；真正接不上的是甲乙左右互换，观众会以为时间跳了。座位先锁死，再谈道具。",
- "A cup shifting between them is natural. What breaks is the left-right swap: the viewer reads it as a jump in time. Lock the seats first, props second."],
+ "桌上的杯子原地没动，桌子也没变；真正接不上的是甲乙左右互换，观众会以为时间跳了。座位先锁死，再谈道具。",
+ "The cup and the table never moved. What breaks is the left-right swap: the viewer reads it as a jump in time. Lock the seats first, props second."],
 [person(150,"#4a7cdb","甲")+`<path d="M132 88 L96 108" stroke="#4a7cdb" stroke-width="11" stroke-linecap="round"/>`+cup(72,96),
  person(150,"#4a7cdb","甲")+`<path d="M168 88 L204 108" stroke="#4a7cdb" stroke-width="11" stroke-linecap="round"/>`+cup(208,96),
  ["杯子换到了另一只手","人物换了衣服","背景少了一扇窗"],["The cup changed hands","The outfit changed","A window vanished"],0,
