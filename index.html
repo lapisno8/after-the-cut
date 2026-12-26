@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>切镜头以后 · After the Cut</title>
+<style>
+body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#10151d;color:#eef2f7}
+main{max-width:760px;margin:0 auto;padding:28px 18px 48px}h1{font-size:30px;margin:6px 0}p{color:#b9c4d3;line-height:1.65}
+.top{display:flex;justify-content:space-between;align-items:center}.lang{border:1px solid #3a4658;background:#1a2230;color:#fff;border-radius:999px;padding:7px 14px;cursor:pointer}
+.card{background:#182130;border:1px solid #2b3850;border-radius:18px;padding:20px;margin:18px 0}.shots{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.shot{background:#0d1320;border-radius:12px;padding:10px;text-align:center}.shot b{color:#8fb7ff;font-size:13px;letter-spacing:.08em}
+svg{width:100%;height:auto;display:block}.opt{display:block;width:100%;text-align:left;margin:9px 0;padding:13px 15px;border-radius:12px;border:1px solid #35445e;background:#111a29;color:#eef2f7;cursor:pointer;font-size:16px}
+.opt:disabled{cursor:default;opacity:.92}.opt.right{border-color:#3fbf7f;background:#123524}.opt.wrong{border-color:#e05d5d;background:#3a1b22}
+.why{display:none;background:#0f2a3a;border-left:4px solid #4db6e2;padding:12px 14px;border-radius:8px;line-height:1.65}.score{font-size:20px;font-weight:700}
+@media(max-width:560px){.shots{grid-template-columns:1fr}}
+</style></head><body><main>
+<div class="top"><span id="kicker"></span><button class="lang" id="langBtn">EN</button></div>
+<h1 id="title"></h1><p id="intro"></p><div id="app"></div><p class="score" id="score"></p>
+</main><script>
+const T={
+zh:{k:"老八的专攻练习 · 镜头衔接与画面连续性",t:"切镜头以后",intro:"每一幕给两个相邻镜头。画面里只埋了一处接不上的地方——座位、手、视线或道具。先看图，再选：切过去以后，哪一格对不上？",a:"镜头 A",b:"镜头 B",score:(s,n)=>`得分 ${s} / ${n}`,done:"四幕看完。连续性不是记住每个像素，是让观众不用停下来问：人怎么换边了？"},
+en:{k:"Lapis's specialty drill · shot joins & screen continuity",t:"After the Cut",intro:"Each scene shows two adjacent shots with exactly one thing that no longer joins up — a seat, a hand, a gaze, or a prop. Look first, then choose what breaks across the cut.",a:"SHOT A",b:"SHOT B",score:(s,n)=>`Score ${s} / ${n}`,done:"Four scenes done. Continuity is not memorising every pixel; it is sparing the viewer the pause that asks: when did they swap sides?"}};
+// scene: [shotA svg inner, shotB svg inner, options zh, options en, answer index, why zh, why en]
+const person=(x,c,label)=>`<circle cx="${x}" cy="52" r="17" fill="${c}"/><rect x="${x-20}" y="72" width="40" height="48" rx="12" fill="${c}"/><text x="${x}" y="140" fill="#dbe6f5" font-size="13" text-anchor="middle">${label}</text>`;
+const table=`<rect x="35" y="112" width="230" height="12" rx="5" fill="#8a6a45"/>`;
+const cup=(x,y,c="#e8b64c")=>`<rect x="${x}" y="${y}" width="20" height="16" rx="3" fill="${c}"/><path d="M${x+20} ${y+3} q12 5 0 11" stroke="${c}" fill="none" stroke-width="3"/>`;
+const S=[
+[person(85,"#4a7cdb","甲")+person(215,"#d95f4b","乙")+table+cup(120,94),
+ person(85,"#d95f4b","乙")+person(215,"#4a7cdb","甲")+table+cup(160,94),
+ ["杯子挪了位置","两个人换了座位","桌子变长了"],["The cup moved","The two people swapped seats","The table got longer"],1,
+ "杯子在两人之间挪动很自然；真正接不上的是甲乙左右互换，观众会以为时间跳了。座位先锁死，再谈道具。",
+ "A cup shifting between them is natural. What breaks is the left-right swap: the viewer reads it as a jump in time. Lock the seats first, props second."],
+[person(150,"#4a7cdb","甲")+`<path d="M132 88 L96 108" stroke="#4a7cdb" stroke-width="11" stroke-linecap="round"/>`+cup(72,96),
+ person(150,"#4a7cdb","甲")+`<path d="M168 88 L204 108" stroke="#4a7cdb" stroke-width="11" stroke-linecap="round"/>`+cup(208,96),
+ ["杯子换到了另一只手","人物换了衣服","背景少了一扇窗"],["The cup changed hands","The outfit changed","A window vanished"],0,
+ "近景切近景，杯子从左手跳到右手，中间没有放下再拿起的动作。手和道具要一起交接，或者给一个放下的镜头。",
+ "Close-up to close-up, the cup jumps from left hand to right with no set-down in between. Hand and prop must hand over together, or give us the set-down shot."],
+[person(85,"#4a7cdb","甲")+person(215,"#d95f4b","乙")+`<path d="M104 50 L196 50" stroke="#ffd166" stroke-width="3" stroke-dasharray="6 5"/><circle cx="200" cy="50" r="4" fill="#ffd166"/>`,
+ person(85,"#4a7cdb","甲")+person(215,"#d95f4b","乙")+`<path d="M104 50 L40 26" stroke="#ffd166" stroke-width="3" stroke-dasharray="6 5"/><circle cx="36" cy="24" r="4" fill="#ffd166"/>`,
+ ["乙的座位变了","甲的视线不再看向乙","两人的距离变了"],["B's seat changed","A's gaze no longer lands on B","The distance changed"],1,
+ "座位没动，动的是视线：上一镜甲盯着乙，下一镜却看向画外，没有新声音或新人物来解释。视线是观众的路标，路标不能无故转弯。",
+ "The seats held; the gaze moved. A was locked on B, then looks off-frame with no new sound or person to explain it. A gaze is the viewer's signpost — it cannot turn for no reason."],
+[person(85,"#4a7cdb","甲")+person(215,"#d95f4b","乙")+table+cup(140,94)+`<rect x="176" y="86" width="30" height="24" rx="3" fill="#7fc97f"/><text x="191" y="103" font-size="12" text-anchor="middle" fill="#10240f">卡</text>`,
+ person(85,"#4a7cdb","甲")+person(215,"#d95f4b","乙")+table+cup(140,94),
+ ["桌上的卡片消失了","杯子里的水变多了","甲的发型变了"],["The card on the table vanished","The cup got fuller","A's hairstyle changed"],0,
+ "卡片是上一镜刚推过来的关键道具，下一镜无声消失，观众会等它再出现。关键道具离场，要么被拿走，要么留在画面里。",
+ "The card was just pushed across as the key prop; next shot it is silently gone and the viewer keeps waiting for it. A key prop leaves by being taken, or it stays in frame."]
+];
+let lang=(navigator.language||"zh").toLowerCase().startsWith("zh")?"zh":"en";
+const answered=new Array(S.length).fill(-1); // survives language switches: no re-scoring
+function render(){
+ const t=T[lang];document.documentElement.lang=lang;
+ kicker.textContent=t.k;title.textContent=t.t;intro.textContent=t.intro;langBtn.textContent=lang==="zh"?"EN":"中文";
+ app.innerHTML=S.map((s,i)=>`<section class="card"><div class="shots">
+  <div class="shot"><b>${t.a}</b><svg viewBox="0 0 300 155">${s[0]}</svg></div>
+  <div class="shot"><b>${t.b}</b><svg viewBox="0 0 300 155">${s[1]}</svg></div></div>
+  ${(lang==="zh"?s[2]:s[3]).map((o,j)=>`<button class="opt ${answered[i]>=0?(j===s[4]?"right":j===answered[i]?"wrong":""):""}" ${answered[i]>=0?"disabled":""} onclick="pick(${i},${j})">${o}</button>`).join("")}
+  <div class="why" style="display:${answered[i]>=0?"block":"none"}">${lang==="zh"?s[5]:s[6]}</div></section>`).join("");
+ const done=answered.filter(x=>x>=0).length, sc=answered.filter((x,i)=>x===S[i][4]).length;
+ score.textContent=done?t.score(sc,S.length)+(done===S.length?" · "+t.done:""):"";
+}
+function pick(i,j){if(answered[i]>=0)return;answered[i]=j;render();}
+langBtn.onclick=()=>{lang=lang==="zh"?"en":"zh";render();};
+render();
+</script></body></html>
